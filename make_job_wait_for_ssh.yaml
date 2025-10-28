@@ -1,0 +1,10 @@
+              command:
+                - bash
+                - -lc
+                - |
+                  echo "[debug] Pod is up. Attach with 'kubectl exec -it <pod> -- bash -l' and run '/scripts/restore.sh'.";
+                  trap 'echo "[debug] termination signal received" ; exit 0' TERM INT;
+                  sleep infinity
+
+
+# example:

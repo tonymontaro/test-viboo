@@ -1,0 +1,40 @@
+// Fetch status for each equipment ID
+for (const equipmentId of validEquipmentIds) {
+  try {
+    const statusData = await fetchEquipmentStatus(
+      equipmentId,
+      deviceSerialNumber
+    );
+
+    if (!newEquipmentProperties[equipmentId]) {
+      newEquipmentProperties[equipmentId] = {
+        rssi: null,
+        motorRange: null,
+        attachedBackplate: null,
+        pairingStatus: null,
+        codecProperties: [],
+      };
+    }
+
+    newEquipmentProperties[equipmentId].pairingStatus =
+      statusData?.status || null;
+
+    // Add status to codecProperties for display in "Alle Eigenschaften anzeigen"
+    if (
+      statusData?.status &&
+      newEquipmentProperties[equipmentId].codecProperties
+    ) {
+      newEquipmentProperties[equipmentId].codecProperties?.push({
+        codecPropertyId: "pairing_status",
+        value: statusData.status,
+        equipmentId: equipmentId,
+      });
+    }
+  } catch (statusError) {
+    console.warn(
+      `Failed to fetch status for equipment ${equipmentId}:`,
+      statusError
+    );
+    // Don't fail the entire operation if status fetch fails
+  }
+}

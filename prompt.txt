@@ -1,0 +1,25 @@
+
+Create a new sql table called device_thermostat_last_recorded_row with the same columns
+as the table below.
+
+
+CREATE TABLE IF NOT EXISTS public.device_thermostat_timeseries(
+    "datetime" timestamp NOT NULL,
+    "device_id" text NOT NULL,
+    "online" float4 NULL,
+    "temperature_measured" float4 NULL,
+    "valve_measured" float4 NULL,
+    "window_state" float4 NULL,
+    "battery_percentage" float4 NULL,
+    "pi_heating_demand" float4 NULL,
+    "temperature_setpoint_measured" float4 NULL,
+    CONSTRAINT device_thermostat_timeseries_pkey PRIMARY KEY (datetime, device_id)
+);
+
+The objective is that the new table should contain a single row per device_id containing the last recorded non-null values for each column.
+
+
+Hence, create a timescaledb trigger that updates (or inserts if it does not exist) the row for a device_id:
+When a row is added to device_thermostat_timeseries, update the device_thermostat_last_recorded_row table, 
+but only update a cell if there's new data. That is, if the value from the main_table row for a cell is none, then leave the cell as it was in the cache_cache table.
+reference documentation: https://docs.tigerdata.com/use-timescale/latest/schema-management/triggers/
