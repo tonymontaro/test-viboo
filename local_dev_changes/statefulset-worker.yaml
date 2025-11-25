@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  labels:
+    component: worker
+    app: worker
+  name: worker
+spec:
+  serviceName: worker
+  replicas: 1
+  selector:
+    matchLabels:
+      app: worker
+  template:
+    metadata:
+      labels:
+        app: worker
+      name: worker
+    spec:
+      automountServiceAccountToken: true
+      containers:
+        - command:
+            - bash
+            - -lc
+            - |
+              echo "[debug] Pod is up. Attach with 'kubectl exec -it <pod> -- bash -l' and run '/scripts/restore.sh'.";
+              trap 'echo "[debug] termination signal received" ; exit 0' TERM INT;
+              sleep infinity
+          env:
+            - name: POSTGRES_USERNAME
+              value: optimizer_user
+            - name: RESOURCES_MEMORY_LIMIT
+              valueFrom:
+                resourceFieldRef:
+                  containerName: worker
+                  resource: limits.memory
+          image: pcaas-image
+          name: worker
+          volumeMounts:
+            - mountPath: /dpc
+              name: pcaas-source
+          resources:
+            requests:
+              memory: "12Gi"
+              cpu: "5000m"
+            limits:
+              memory: "12Gi"
+              cpu: "5000m"
+          envFrom:
+            - configMapRef:
+                name: environ-configmap
+            - secretRef:
+                name: environ-secret
+      imagePullSecrets:
+        - name: docker-registry-credentials
+      volumes:
+        - name: pcaas-source
+          hostPath:
+            path: /Users/tonymontaro/dev/viboo/PCaaS
+            type: Directory
+      initContainers: []
+      serviceAccountName: pcaas-optimizer-sa
+      terminationGracePeriodSeconds: 300
